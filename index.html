@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ed">
+  <title>A Little Love Quest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fff8ed;
+      --ink: #292c36;
+      --muted: #777780;
+      --coral: #ed6b62;
+      --rose: #f7b3aa;
+      --butter: #f4c85b;
+      --mint: #a9d8c5;
+      --lilac: #c9b9e8;
+      --line: #eadfd1;
+      --serif: "Fraunces", Georgia, serif;
+      --sans: "DM Sans", "Trebuchet MS", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image: radial-gradient(#e9d8c5 0.7px, transparent 0.7px);
+      background-size: 15px 15px;
+      font-family: var(--sans);
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0 32px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+    .brand-mark { display: grid; width: 35px; aspect-ratio: 1; place-items: center; border: 1px solid #e8c9b8; border-radius: 50%; background: #fffdf8; color: var(--coral); font-size: 19px; }
+    .anniversary-tag { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid #eadfd1; border-radius: 99px; background: #fffdf8; color: #77716d; font-size: 11px; font-weight: 700; letter-spacing: .03em; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 34px; align-items: start; }
+    .main-column { min-width: 0; }
+    .eyebrow { margin: 0 0 8px; color: #b95b57; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    h1 { margin: 0; font-family: var(--serif); font-size: clamp(36px, 5vw, 58px); line-height: 1.05; font-weight: 600; }
+    .title-heart { color: var(--coral); }
+    .subtitle { margin: 10px 0 23px; color: var(--muted); font-size: 14px; }
+    .game-frame { overflow: hidden; border: 1px solid #e6d9cd; border-radius: 16px; background: #fffdf8; box-shadow: 0 14px 40px #76553a12; }
+    .hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; min-height: 63px; padding: 10px 17px; border-bottom: 1px solid #efe7de; }
+    .hud-stat { display: flex; flex-direction: column; gap: 1px; }
+    .hud-stat:last-child { align-items: flex-end; }
+    .hud-label { color: #929097; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .hud-value { font-family: var(--serif); font-size: 19px; font-weight: 600; }
+    .hud-value em { color: var(--coral); font-style: normal; }
+    .timer-pill { padding: 7px 12px; border: 1px solid #f0dfc8; border-radius: 99px; background: #fff8e7; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .timer-pill.urgent { border-color: #e9988e; background: #fff0ed; color: #b64e49; animation: pulse .6s ease-in-out infinite alternate; }
+    .progress-track { height: 4px; background: #f3ece2; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, var(--rose), var(--coral), var(--butter)); transition: width .2s ease; }
+    .playfield { position: relative; height: 410px; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, #fff8ed 0%, #fff4e8 70%, #f8eadc 100%); touch-action: none; }
+    .playfield::before, .playfield::after { position: absolute; z-index: -1; content: ""; border-radius: 50%; background: #f8d7ce80; }
+    .playfield::before { width: 230px; height: 230px; top: -135px; left: 13%; }
+    .playfield::after { width: 310px; height: 310px; top: 185px; right: -120px; background: #dceee080; }
+    .scenery { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+    .cloud { position: absolute; color: #fffefa; opacity: .8; font-size: 49px; filter: drop-shadow(0 3px 4px #d5bba44b); animation: drift 9s ease-in-out infinite alternate; }
+    .cloud-one { top: 40px; left: 12%; }
+    .cloud-two { top: 90px; right: 12%; font-size: 38px; animation-delay: -3s; }
+    .hill { position: absolute; bottom: -96px; width: 340px; height: 185px; border-radius: 50%; background: #d3e8d2; opacity: .72; }
+    .hill-left { left: -150px; }
+    .hill-right { right: -100px; bottom: -120px; width: 390px; height: 220px; background: #f2d6c9; }
+    .daisy { position: absolute; bottom: 23px; color: #fffdf5; font-size: 20px; text-shadow: 0 1px #e6bca9; }
+    .daisy-a { left: 15%; } .daisy-b { left: 25%; bottom: 40px; font-size: 14px; } .daisy-c { right: 19%; }
+    .basket { position: absolute; z-index: 3; bottom: 19px; left: 50%; display: grid; width: 82px; height: 61px; place-items: center; font-size: 48px; line-height: 1; transform: translateX(-50%); filter: drop-shadow(0 5px 3px #8e554222); will-change: left; user-select: none; }
+    .basket::after { position: absolute; right: -6px; bottom: 2px; left: -6px; height: 13px; border: 2px solid #b5755b; border-top: 0; border-radius: 0 0 15px 15px; content: ""; }
+    .falling { position: absolute; z-index: 2; display: grid; width: 42px; height: 42px; place-items: center; font-size: 29px; line-height: 1; filter: drop-shadow(0 3px 2px #76553a24); will-change: transform; user-select: none; pointer-events: none; }
+    .falling.kuro { font-size: 34px; }
+    .falling.kuro::after { position: absolute; left: 50%; bottom: -2px; width: 22px; height: 5px; border-radius: 50%; background: #5a4a4433; content: ""; transform: translateX(-50%); }
+    .floaty { position: absolute; color: #ed6b6280; pointer-events: none; animation: float-up .72s ease-out forwards; }
+    .overlay { position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: #fff8edcf; backdrop-filter: blur(4px); }
+    .overlay[hidden] { display: none; }
+    .intro-card { width: min(370px, 100%); padding: 25px 24px 23px; border: 1px solid #ead8c7; border-radius: 15px; background: #fffdf8; box-shadow: 0 12px 35px #76533a17; text-align: center; animation: appear .35s ease-out both; }
+    .intro-art { margin-bottom: 4px; font-size: 43px; }
+    .intro-card h2, .letter-card h2 { margin: 0; font-family: var(--serif); font-size: 29px; line-height: 1.1; }
+    .intro-card p { margin: 10px 0 18px; color: #777780; font-size: 13px; line-height: 1.6; }
+    .name-input { width: 100%; margin-bottom: 11px; padding: 11px 12px; border: 1px solid #e7d9ca; border-radius: 8px; outline: none; background: #fffaf3; text-align: center; }
+    .name-input:focus { border-color: var(--coral); box-shadow: 0 0 0 3px #ed6b621c; }
+    .primary-btn { width: 100%; padding: 12px 18px; border: 0; border-radius: 8px; background: var(--coral); color: white; font-weight: 700; cursor: pointer; transition: background .2s, transform .2s; }
+    .primary-btn:hover { background: #d95b54; transform: translateY(-1px); }
+    .primary-btn:focus-visible, .sound-btn:focus-visible, .name-input:focus-visible { outline: 3px solid #d78377; outline-offset: 3px; }
+    .fine-print { margin-top: 12px; color: #a09a94; font-size: 10px; }
+    .milestone-overlay { position: absolute; z-index: 7; inset: 0; display: grid; place-items: center; padding: 18px; background: #fff8ede8; pointer-events: auto; backdrop-filter: blur(4px); }
+    .milestone-overlay[hidden] { display: none; }
+    .milestone-card { width: min(340px, 100%); padding: 14px 16px 12px; border: 1px solid #e8d4c2; border-radius: 15px; background: #fffdf8ee; box-shadow: 0 12px 35px #76533a28; text-align: center; pointer-events: auto; backdrop-filter: blur(5px); animation: appear .38s cubic-bezier(.2,.8,.2,1) both; }
+    .milestone-gift { display: grid; width: 62px; height: 62px; margin: 0 auto 10px; place-items: center; border: 1px solid #efc4b8; border-radius: 50%; background: #fff1eb; font-size: 34px; }
+    .milestone-card h2 { margin: 0; font-family: var(--serif); font-size: 27px; }
+    .milestone-card p { margin: 10px 0 16px; color: #777780; font-size: 13px; line-height: 1.65; }
+    .milestone-card .primary-btn { max-width: 220px; }
+    .letter-card { position: relative; width: min(390px, 100%); max-height: calc(100% - 24px); padding: 29px 25px 24px; border: 1px solid #e9d6c5; border-radius: 14px; background: #fffdf8; box-shadow: 0 12px 35px #76533a24; text-align: center; overflow: hidden; animation: appear .42s cubic-bezier(.2,.8,.2,1) both; }
+    .letter-card { display: flex; flex-direction: column; height: min(330px, calc(100% - 24px)); }
+    .letter-card .letter-stamp { flex: 0 0 auto; }
+    .letter-card > .eyebrow { margin: 4px 0 6px; }
+    .letter-card h2 { flex: 0 0 auto; }
+    .letter-scroll { height: 95px; max-height: 95px; flex: 0 0 95px; min-height: 95px; }
+    .letter-actions { flex: 0 0 auto; margin-top: 8px; }
+    .letter-scroll { max-height: 215px; margin: 8px -8px 0; padding: 0 8px 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #edb9af transparent; }
+    .letter-scroll { flex: 1 1 auto; min-height: 70px; }
+    .letter-card > * { position: relative; }
+    .letter-stamp { display: inline-grid; width: 54px; aspect-ratio: 1; margin-bottom: 9px; place-items: center; border: 1px solid #efc4b8; border-radius: 50%; background: #fff1eb; font-size: 28px; }
+    .letter-card h2 { font-size: 27px; }
+    .letter-card p { margin: 12px 0 17px; color: #65636c; font-family: var(--serif); font-size: 16px; line-height: 1.65; }
+    .signature { color: #ae5854; font-family: var(--serif); font-size: 18px; }
+    .letter-actions { display: flex; gap: 9px; margin-top: 17px; }
+    .letter-actions button { padding: 10px 12px; border: 1px solid #e8d9cb; border-radius: 7px; background: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .letter-actions .primary-btn { border: 0; background: var(--coral); color: white; }
+    .letter-actions button:first-child { flex: 1; }
+    .side-column { padding-top: 7px; }
+    .side-note { padding: 17px 0 18px; border-top: 1px solid #e5d7ca; }
+    .side-note:last-child { border-bottom: 1px solid #e5d7ca; }
+    .side-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 9px; font-family: var(--serif); font-size: 17px; font-weight: 600; }
+    .side-note p { margin: 0; color: #777780; font-size: 12px; line-height: 1.65; }
+    .key-row { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+    kbd { min-width: 24px; padding: 4px 6px; border: 1px solid #e2d6c8; border-bottom-width: 2px; border-radius: 5px; background: #fffdf8; color: #68656a; font-family: var(--sans); font-size: 10px; text-align: center; }
+    .key-caption { margin-left: 4px; color: #8e8990; font-size: 10px; }
+    .sound-btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; padding: 7px 9px; border: 1px solid #e5d9cd; border-radius: 6px; background: #fffdf8; color: #66636b; font-size: 11px; cursor: pointer; }
+    .sound-btn[aria-pressed="true"] { color: #ad514d; }
+    .collectible-key { display: grid; grid-template-columns: 25px 1fr; gap: 7px 9px; align-items: center; margin-top: 12px; color: #777780; font-size: 11px; }
+    .collectible-key span:nth-child(odd) { font-size: 16px; text-align: center; }
+    .best-line { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; color: #85818a; font-size: 11px; }
+    .best-line strong { color: #48454f; font-variant-numeric: tabular-nums; }
+    .footer { margin-top: 29px; color: #9a9290; font-size: 10px; text-align: center; }
+    .confetti { position: absolute; z-index: 8; top: -12px; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; animation: confetti-fall 2.4s ease-in forwards; }
+    @keyframes drift { to { transform: translateX(17px); } }
+    @keyframes float-up { to { opacity: 0; transform: translateY(-35px) scale(1.3); } }
+    @keyframes appear { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes pulse { to { transform: scale(1.04); } }
+    @keyframes confetti-fall { to { opacity: 0; transform: translateY(440px) rotate(650deg); } }
+    @media (max-width: 760px) {
+      .page { width: min(600px, calc(100% - 28px)); padding-top: 16px; }
+      .topbar { margin-bottom: 23px; }
+      .layout { grid-template-columns: 1fr; gap: 15px; }
+      .side-column { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; padding: 0 4px; }
+      .side-note { padding: 13px 0; }
+      .side-note:last-child { border-bottom: 0; }
+      .playfield { height: min(410px, 60vh); min-height: 310px; }
+      .footer { margin-top: 17px; }
+    }
+    @media (max-width: 440px) {
+      .page { width: calc(100% - 22px); }
+      .brand { font-size: 12px; }
+      .anniversary-tag { padding: 7px 9px; font-size: 9px; }
+      .hud { min-height: 57px; padding: 8px 12px; }
+      .playfield { min-height: 330px; }
+      .side-column { grid-template-columns: 1fr; }
+      .side-note { border-top: 0; border-bottom: 1px solid #e5d7ca; }
+      .side-note:last-child { border-bottom: 0; }
+    }
+    @media (max-width: 340px) {
+      .topbar { align-items: flex-start; flex-direction: column; gap: 9px; }
+      .hud { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; padding: 8px; }
+      .hud-label { font-size: 8px; }
+      .hud-value { font-size: 17px; }
+    }
+    @media (max-height: 560px) {
+      .letter-card { max-height: calc(100% - 12px); padding-top: 18px; padding-bottom: 16px; }
+      .letter-stamp { width: 42px; margin-bottom: 5px; }
+      .letter-scroll { max-height: 150px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    #end-overlay .letter-card {
+      height: 300px;
+      max-height: calc(100% - 24px);
+      padding: 16px 20px 14px;
+    }
+    #end-overlay .letter-stamp {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 4px;
+      flex: 0 0 42px;
+    }
+    #end-overlay .eyebrow { margin: 3px 0 4px; }
+    #end-overlay h2 { font-size: 24px; line-height: 1.05; }
+    #end-overlay .letter-scroll {
+      height: 95px;
+      max-height: 95px;
+      min-height: 95px;
+      flex: 0 0 95px;
+      margin: 4px -6px 0;
+    }
+    #end-overlay .letter-scroll p {
+      margin: 8px 0 10px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    #end-overlay .letter-actions {
+      margin-top: 6px;
+      flex: 0 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">♡</span><span>THE LITTLE LOVE ARCADE</span></div>
+      <div class="anniversary-tag"><span aria-hidden="true">✿</span> MADE WITH EXTRA LOVE</div>
+    </header>
+
+    <div class="layout">
+      <section class="main-column" aria-labelledby="page-title">
+        <p class="eyebrow">A tiny game for Cinnamon Roll</p>
+        <h1 id="page-title">A little love quest <span class="title-heart">♥</span></h1>
+        <p class="subtitle">Catch the good things. The best one is already yours.</p>
+
+        <section class="game-frame" aria-label="Love note catching game">
+          <div class="hud">
+            <div class="hud-stat"><span class="hud-label">Love notes</span><span class="hud-value"><em id="score">0</em> <span aria-hidden="true">♡</span></span></div>
+            <div class="timer-pill" id="timer" aria-live="polite">00:30</div>
+            <div class="hud-stat"><span class="hud-label">To unlock</span><span class="hud-value"><em id="target">50</em> ✨</span></div>
+          </div>
+          <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+          <div class="playfield" id="playfield" aria-label="Game area. Move the basket to catch falling hearts and unicorns; avoid rain clouds.">
+            <div class="scenery" aria-hidden="true">
+              <span class="cloud cloud-one">☁</span><span class="cloud cloud-two">☁</span>
+              <span class="hill hill-left"></span><span class="hill hill-right"></span>
+              <span class="daisy daisy-a">✿</span><span class="daisy daisy-b">✿</span><span class="daisy daisy-c">✿</span>
+            </div>
+            <div class="basket" id="basket" aria-hidden="true">🧺</div>
+            <div class="overlay" id="start-overlay">
+              <div class="intro-card">
+                <div class="intro-art" aria-hidden="true">💌🌷</div>
+                <h2>A little something for Cinnamon Roll</h2>
+                <p>Reach 50 points before the little clock runs out. Five sweet surprises are waiting along the way.</p>
+                <button class="primary-btn" id="start-btn" type="button">Let's play <span aria-hidden="true">♥</span></button>
+                <div class="fine-print">No pressure, just a pocketful of love.</div>
+              </div>
+            </div>
+            <div class="milestone-overlay" id="milestone-overlay" hidden>
+              <div class="milestone-card">
+                <div class="milestone-gift" id="milestone-gift" aria-hidden="true">🌷</div>
+                <p class="eyebrow" id="milestone-label">MILESTONE 1 OF 5</p>
+                <h2 id="milestone-title">10 points of happiness</h2>
+                <p id="milestone-message">One sweet reminder: ordinary days feel brighter, softer, and more magical with you.</p>
+                <button class="primary-btn" id="milestone-next" type="button" onpointerdown="window.closeMilestone(); return false;" onclick="window.closeMilestone(); return false;">Keep collecting <span aria-hidden="true">♥</span></button>
+              </div>
+            </div>
+            <div class="overlay" id="end-overlay" hidden>
+              <div class="letter-card" id="letter-card">
+                <div class="letter-stamp" aria-hidden="true">💌</div>
+                <p class="eyebrow" id="result-eyebrow">QUEST COMPLETE</p>
+                <h2 id="letter-title">For my favorite person</h2>
+                <div class="letter-scroll" tabindex="0" aria-label="Final anniversary message">
+                 <p id="letter-message">Out of all the lovely things in this world, you are still my favorite. Thank you for making ordinary days feel like something worth keeping. Here is to all the little adventures still waiting for us. We will celebrate many more anniversaries as husband and wife and i promise that. I love you and i love you more❤️😍😽🫂</p>
+                 <div class="signature">All my love, always ♥</div>
+                </div>
+                <div class="letter-actions">
+                  <button type="button" id="replay-btn">Play again ↻</button>
+                  <button class="primary-btn" type="button" id="share-btn">Keep this note</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="side-column" aria-label="Game details">
+        <section class="side-note">
+          <h2 class="side-heading"><span aria-hidden="true">🕹️</span> How to play</h2>
+          <p>Catch love notes and unicorns, dodge rain clouds, and grab rare <strong>Kuro</strong> for <strong>+5 seconds</strong>. The game gently speeds up at each milestone.</p>
+          <div class="key-row" aria-label="Use left and right arrow keys to move">
+            <kbd>←</kbd><kbd>→</kbd><span class="key-caption">move the basket</span>
+          </div>
+          <button class="sound-btn" id="sound-btn" type="button" aria-pressed="false" title="Toggle sound effects"><span aria-hidden="true">♫</span><span id="sound-label">Sound off</span></button>
+        </section>
+        <section class="side-note">
+          <h2 class="side-heading"><span aria-hidden="true">🌼</span> Falling from the sky</h2>
+          <div class="collectible-key"><span>💌</span><span>Love note <strong>+1</strong></span><span>🦄</span><span>Unicorn <strong>+2</strong></span><span>🌧️</span><span>Rain cloud <strong>−2 sec</strong></span><span>🐈‍⬛</span><span>Kuro <strong>+5 sec</strong></span></div>
+        </section>
+        <section class="side-note">
+          <h2 class="side-heading"><span aria-hidden="true">🏆</span> Your little record</h2>
+          <p>Every note caught is a little reminder of how loved you are.</p>
+          <div class="best-line"><span>Best score</span><strong id="best-score">0</strong></div>
+        </section>
+      </aside>
+    </div>
+    <footer class="footer">A small celebration of a very big love. ♡</footer>
+  </main>
+
+  <script>
+    (() => {
+      const field = document.getElementById('playfield');
+      const basket = document.getElementById('basket');
+      const startOverlay = document.getElementById('start-overlay');
+      const endOverlay = document.getElementById('end-overlay');
+      const milestoneOverlay = document.getElementById('milestone-overlay');
+      const scoreDisplay = document.getElementById('score');
+      const timerDisplay = document.getElementById('timer');
+      const progress = document.getElementById('progress');
+      const target = 50;
+      const duration = 30;
+      const pieces = [];
+      const heldKeys = new Set();
+      let score = 0;
+      let remaining = duration;
+      let basketX = 0.5;
+      let lastTime = 0;
+      let spawnIn = 0;
+      let rafId = 0;
+      let running = false;
+      let milestonePaused = false;
+      const pendingMilestones = [];
+      const unlockedMilestones = new Set();
+      const milestones = {
+        10: { gift: '🌷', label: 'MILESTONE 1 OF 5', title: '10 points of happiness', message: 'One sweet reminder: ordinary days feel brighter, softer, and more magical with you.' },
+        20: { gift: '🍫', label: 'MILESTONE 2 OF 5', title: '20 points of sweetness', message: 'If I could, I would unwrap a whole box of happiness and save the sweetest piece for you.' },
+        30: { gift: '🎞️', label: 'MILESTONE 3 OF 5', title: '30 points of memories', message: 'Every laugh, adventure, and quiet moment with you is a memory I want to keep forever.' },
+        40: { gift: '💌', label: 'MILESTONE 4 OF 5', title: '40 points of love', message: 'A little note for you: you are appreciated, adored, and deeply loved—today and always.' },
+        50: { gift: '💍', label: 'MILESTONE 5 OF 5', title: '50 points of forever', message: 'More laughs, more adventures, and a lifetime of choosing Cinnamon Roll over and over.' }
+      };
+      let soundOn = false;
+      let audioContext;
+      let playerName = 'Cinnamon Roll';
+      let pointerActive = false;
+      let best = Number(localStorage.getItem('littleLoveQuestBest') || 0);
+      document.getElementById('best-score').textContent = best;
+
+      function playTone(frequency, length = 0.1, type = 'sine') {
+        if (!soundOn) return;
+        try {
+          audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = type;
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.055, audioContext.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + length);
+          oscillator.connect(gain).connect(audioContext.destination);
+          oscillator.start();
+          oscillator.stop(audioContext.currentTime + length);
+        } catch (_) { /* Audio is an optional flourish. */ }
+      }
+
+      function updateHud() {
+        scoreDisplay.textContent = score;
+        progress.style.width = `${Math.min(100, (score / target) * 100)}%`;
+        timerDisplay.textContent = `00:${String(Math.ceil(remaining)).padStart(2, '0')}`;
+        timerDisplay.classList.toggle('urgent', remaining <= 8 && running);
+      }
+
+      function setBasket(value) {
+        basketX = Math.max(0.06, Math.min(0.94, value));
+        basket.style.left = `${basketX * 100}%`;
+      }
+
+      function spawnPiece() {
+        const roll = Math.random();
+        const kind = roll < 0.07 ? 'cat' : roll < 0.20 ? 'unicorn' : roll < 0.34 ? 'cloud' : 'note';
+        const symbols = { note: '💌', unicorn: '🦄', cloud: '🌧️', cat: '🐈‍⬛' };
+        const el = document.createElement('span');
+        el.className = kind === 'cat' ? 'falling kuro' : 'falling';
+        el.textContent = symbols[kind];
+        el.setAttribute('aria-hidden', 'true');
+        const x = 0.08 + Math.random() * 0.84;
+        field.appendChild(el);
+        const difficultyLevel = Math.floor(score / 10);
+        const speedBonus = 1 + difficultyLevel * 0.12;
+        pieces.push({ el, x, y: -38, speed: (105 + Math.random() * 60 + (duration - remaining) * 1.2) * speedBonus, kind, phase: Math.random() * Math.PI * 2 });
+      }
+
+      function sparkle(x, y, symbol) {
+        const el = document.createElement('span');
+        el.className = 'floaty';
+        el.textContent = symbol;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.fontSize = '20px';
+        field.appendChild(el);
+        el.addEventListener('animationend', () => el.remove(), { once: true });
+      }
+
+      function burstConfetti() {
+        const colors = ['#ed6b62', '#f4c85b', '#a9d8c5', '#c9b9e8', '#f7b3aa'];
+        for (let i = 0; i < 44; i++) {
+          const bit = document.createElement('i');
+          bit.className = 'confetti';
+          bit.style.left = `${Math.random() * 100}%`;
+          bit.style.background = colors[i % colors.length];
+          bit.style.animationDelay = `${Math.random() * 0.65}s`;
+          bit.style.transform = `rotate(${Math.random() * 180}deg)`;
+          field.appendChild(bit);
+          bit.addEventListener('animationend', () => bit.remove(), { once: true });
+        }
+      }
+
+      function showMilestone(milestoneScore) {
+        if (unlockedMilestones.has(milestoneScore)) return;
+        unlockedMilestones.add(milestoneScore);
+        const milestone = milestones[milestoneScore];
+        if (!milestone) return;
+
+        document.getElementById('milestone-gift').textContent = milestone.gift;
+        document.getElementById('milestone-label').textContent = milestone.label;
+        document.getElementById('milestone-title').textContent = milestone.title;
+        document.getElementById('milestone-message').textContent = milestone.message;
+        document.getElementById('milestone-overlay').hidden = false;
+        document.getElementById('milestone-overlay').removeAttribute('hidden');
+        document.getElementById('milestone-overlay').style.setProperty('display', 'grid', 'important');
+        document.getElementById('milestone-next').innerHTML = milestoneScore === 50
+          ? 'Open my final letter <span aria-hidden="true">♥</span>'
+          : 'Keep collecting <span aria-hidden="true">♥</span>';
+        milestonePaused = true;
+        cancelAnimationFrame(rafId);
+        burstConfetti();
+        playTone(660, 0.18);
+        setTimeout(() => playTone(880, 0.22), 120);
+      }
+
+      function closeMilestone() {
+        const overlay = document.getElementById('milestone-overlay');
+        overlay.setAttribute('hidden', '');
+        overlay.hidden = true;
+        overlay.style.setProperty('display', 'none', 'important');
+        milestonePaused = false;
+        cancelAnimationFrame(rafId);
+        lastTime = performance.now();
+        if (score >= target) {
+          finish(true);
+          return;
+        }
+        if (pendingMilestones.length) {
+          const nextMilestone = pendingMilestones.shift();
+          showMilestone(nextMilestone);
+          return;
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+      window.closeMilestone = closeMilestone;
+      window.showMilestone = showMilestone;
+
+      function finish(won) {
+        if (!running) return;
+        running = false;
+        cancelAnimationFrame(rafId);
+        pieces.splice(0).forEach(piece => piece.el.remove());
+        document.getElementById('result-eyebrow').textContent = won ? 'QUEST COMPLETE' : 'A LITTLE MORE LOVE';
+        document.getElementById('letter-title').textContent = won ? `You did it${playerName ? `, ${playerName}` : ''}!` : `Still my favorite${playerName ? `, ${playerName}` : ''}`;
+        document.getElementById('letter-message').textContent = won
+          ? 'Out of all the lovely things in this world, you are still my favorite. Thank you for making ordinary days feel like something worth keeping. Here is to all the little adventures still waiting for us. We will celebrate many more anniversaries as husband and wife and i promise that. I love you and i love you more❤️😍😽🫂'
+          : 'Even when the clock runs out, there is nowhere else I would rather be than right here with you. You make every day a little brighter, and that is my favorite kind of magic.';
+        if (score > best) {
+          best = score;
+          localStorage.setItem('littleLoveQuestBest', best);
+          document.getElementById('best-score').textContent = best;
+        }
+        endOverlay.hidden = false;
+        if (won) { burstConfetti(); playTone(660, 0.24); setTimeout(() => playTone(880, 0.3), 130); }
+      }
+
+      function frame(now) {
+        if (!running) return;
+        if (milestonePaused) return;
+
+        const dt = Math.min((now - lastTime) / 1000, 0.04);
+        lastTime = now;
+        remaining = Math.max(0, remaining - dt);
+        spawnIn -= dt;
+        if (spawnIn <= 0) {
+          spawnPiece();
+          const difficultyLevel = Math.floor(score / 10);
+          spawnIn = Math.max(0.28, 0.76 - difficultyLevel * 0.07 - (duration - remaining) * 0.009) + Math.random() * 0.22;
+        }
+        if (heldKeys.has('ArrowLeft') || heldKeys.has('a')) setBasket(basketX - dt * 0.72);
+        if (heldKeys.has('ArrowRight') || heldKeys.has('d')) setBasket(basketX + dt * 0.72);
+
+        const fieldRect = field.getBoundingClientRect();
+        const basketY = fieldRect.height - 70;
+        const basketHalf = basket.getBoundingClientRect().width * 0.47;
+        for (let i = pieces.length - 1; i >= 0; i--) {
+          const piece = pieces[i];
+          piece.y += piece.speed * dt;
+          if (piece.kind === 'cat') {
+            const bounceX = Math.sin(now / 180 + piece.phase) * 18;
+            const bounceY = Math.abs(Math.sin(now / 220 + piece.phase)) * -10;
+            piece.el.style.transform = `translate3d(${piece.x * fieldRect.width - 21 + bounceX}px, ${piece.y + bounceY}px, 0) rotate(${bounceX / 5}deg)`;
+          } else {
+            piece.el.style.transform = `translate3d(${piece.x * fieldRect.width - 21}px, ${piece.y}px, 0) rotate(${Math.sin(now / 250 + i) * 10}deg)`;
+          }
+          const pieceCenter = piece.x * fieldRect.width;
+          const basketCenter = basketX * fieldRect.width;
+          if (piece.y + 32 >= basketY && piece.y < basketY + 28 && Math.abs(pieceCenter - basketCenter) < basketHalf + 14) {
+            if (piece.kind === 'cloud') {
+              remaining = Math.max(0, remaining - 2);
+              sparkle(pieceCenter, basketY, '−2s');
+              playTone(180, 0.12, 'triangle');
+            } else if (piece.kind === 'cat') {
+              remaining += 5;
+              sparkle(pieceCenter, basketY, '+5s');
+              playTone(740, 0.16);
+              setTimeout(() => playTone(980, 0.18), 100);
+            } else {
+              score += piece.kind === 'unicorn' ? 2 : 1;
+              sparkle(pieceCenter, basketY, piece.kind === 'unicorn' ? '🦄' : '♥');
+              playTone(piece.kind === 'unicorn' ? 880 : 560, 0.1);
+            }
+            piece.el.remove();
+            pieces.splice(i, 1);
+            updateHud();
+            for (const milestoneScore of [10, 20, 30, 40, 50]) {
+              if (score >= milestoneScore && !unlockedMilestones.has(milestoneScore) && !pendingMilestones.includes(milestoneScore)) {
+                 pendingMilestones.push(milestoneScore);
+              }
+            }
+            if (pendingMilestones.length && !milestonePaused) {
+              showMilestone(pendingMilestones.shift());
+            }
+          } else if (piece.y > fieldRect.height + 30) {
+            piece.el.remove();
+            pieces.splice(i, 1);
+          }
+        }
+        updateHud();
+        if (remaining <= 0) { finish(false); return; }
+        rafId = requestAnimationFrame(frame);
+      }
+
+      function startGame() {
+        playerName = 'Cinnamon Roll';
+        score = 0;
+        unlockedMilestones.clear();
+        pendingMilestones.length = 0;
+        milestonePaused = false;
+        document.getElementById('milestone-overlay').hidden = true;
+        remaining = duration;
+        spawnIn = 0.25;
+        heldKeys.clear();
+        setBasket(0.5);
+        updateHud();
+        startOverlay.hidden = true;
+        endOverlay.hidden = true;
+        running = true;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(frame);
+      }
+
+      document.getElementById('start-btn').addEventListener('click', startGame);
+      document.getElementById('replay-btn').addEventListener('click', startGame);
+      document.getElementById('sound-btn').addEventListener('click', event => {
+        soundOn = !soundOn;
+        event.currentTarget.setAttribute('aria-pressed', String(soundOn));
+        document.getElementById('sound-label').textContent = soundOn ? 'Sound on' : 'Sound off';
+        if (soundOn) playTone(560, 0.12);
+      });
+      document.getElementById('share-btn').addEventListener('click', async event => {
+        const button = event.currentTarget;
+        const note = `${document.getElementById('letter-title').textContent}\n\n${document.getElementById('letter-message').textContent}\n\nAll my love, always ♥`;
+        try {
+          await navigator.clipboard.writeText(note);
+          button.textContent = 'Note copied ✓';
+        } catch (_) {
+          button.textContent = 'A little love, always ♥';
+        }
+      });
+      window.addEventListener('keydown', event => {
+        if (['ArrowLeft', 'ArrowRight'].includes(event.key)) event.preventDefault();
+        if (['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(event.key)) heldKeys.add(event.key);
+      });
+      window.addEventListener('keyup', event => heldKeys.delete(event.key));
+      window.addEventListener('blur', () => heldKeys.clear());
+      field.addEventListener('pointerdown', event => {
+        if (!running) return;
+        pointerActive = true;
+        field.setPointerCapture(event.pointerId);
+        setBasket((event.clientX - field.getBoundingClientRect().left) / field.clientWidth);
+      });
+      field.addEventListener('pointermove', event => {
+        if (running && (pointerActive || event.pointerType === 'mouse')) {
+          setBasket((event.clientX - field.getBoundingClientRect().left) / field.clientWidth);
+        }
+      });
+      field.addEventListener('pointerup', () => { pointerActive = false; });
+      field.addEventListener('pointercancel', () => { pointerActive = false; });
+      document.getElementById('milestone-overlay').addEventListener('click', event => {
+        if (event.target.closest && event.target.closest('#milestone-next')) {
+          event.preventDefault();
+          event.stopPropagation();
+          closeMilestone();
+        }
+      }, true);
+    })();
+  </script>
+</body>
+</html>
